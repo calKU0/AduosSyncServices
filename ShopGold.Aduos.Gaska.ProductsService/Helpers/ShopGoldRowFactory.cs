@@ -51,18 +51,11 @@ namespace ShopGold.Aduos.Gaska.ProductsService.Helpers
             {
                 foreach (var path in categoryPaths)
                 {
-                    // Produkt ma być widoczny na każdym poziomie ścieżki, nie tylko w najgłębszej podkategorii.
-                    var levelIds = new List<int>();
-                    for (var depth = 1; depth <= path.Count; depth++)
-                    {
-                        if (shopCategories.TryGetId(path.Take(depth).ToList(), out var id))
-                            levelIds.Add(id);
-                    }
-
-                    // Od najgłębszej: sklep traktuje pierwsze id jako kategorię główną (ścieżka nawigacji),
-                    // więc na początku listy musi być liść ścieżki głównej.
-                    if (levelIds.Count == path.Count)
-                        categoryIds.AddRange(Enumerable.Reverse(levelIds));
+                    // Tylko liść ścieżki: w kategoriach nadrzędnych produkt pokazuje sam sklep (opcja listingu
+                    // "wszystkie produkty z kategorii wraz z podkategoriami"). Przypisanie do każdego poziomu
+                    // mnożyło powiązania w bazie sklepu i spowalniało listingi.
+                    if (shopCategories.TryGetId(path, out var leafId))
+                        categoryIds.Add(leafId);
                     else
                         missingPaths.Add(path);
                 }

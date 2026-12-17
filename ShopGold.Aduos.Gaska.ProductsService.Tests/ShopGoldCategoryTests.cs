@@ -54,7 +54,7 @@ namespace ShopGold.Aduos.Gaska.ProductsService.Tests
             }));
 
         [Fact]
-        public void CategoryIds_ListAllShopCategories_WhenAllExist()
+        public void CategoryIds_ListLeafCategories_WhenAllExist()
         {
             var map = Map((501, "Części według rodzaju > Łożyska > Łożyska kulkowe"), (777, "Części według producentów > Skf"));
             var product = TestData.Product();
@@ -66,20 +66,21 @@ namespace ShopGold.Aduos.Gaska.ProductsService.Tests
 
             var complete = TestData.Row(product, map: Map((501, "Części według rodzaju > Łożyska > Łożyska kulkowe"), (88, "Ciągniki > Ursus")));
             Assert.Empty(complete.MissingCategoryPaths);
-            // Każdy poziom ścieżki - produkt widać też w kategoriach nadrzędnych.
-            // Liść ścieżki głównej pierwszy - sklep bierze pierwsze id jako kategorię główną (ścieżka nawigacji).
-            Assert.Equal("501,5012,5011,88,881", complete.Fields[ShopGoldFields.CategoryIds].Columns.Single().Value);
+            // Tylko liście ścieżek - kategorie nadrzędne pokazuje sam sklep (listing z podkategoriami).
+            // Liść ścieżki głównej pierwszy.
+            Assert.Equal("501,88", complete.Fields[ShopGoldFields.CategoryIds].Columns.Single().Value);
         }
 
         [Fact]
-        public void MissingParentCategory_MakesThePathMissing()
+        public void MissingLeafCategory_MakesThePathMissing()
         {
-            var onlyLeaf = new ShopCategoryMap(new[]
+            var onlyParents = new ShopCategoryMap(new[]
             {
-                new ShopCategory(501, new[] { "Części według rodzaju", "Łożyska", "Łożyska kulkowe" })
+                new ShopCategory(500, new[] { "Części według rodzaju" }),
+                new ShopCategory(5011, new[] { "Części według rodzaju", "Łożyska" })
             });
 
-            var row = TestData.Row(map: onlyLeaf);
+            var row = TestData.Row(map: onlyParents);
 
             Assert.False(row.Fields.ContainsKey(ShopGoldFields.CategoryIds));
             Assert.Single(row.MissingCategoryPaths);
